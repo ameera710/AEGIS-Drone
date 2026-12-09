@@ -1,5 +1,5 @@
-# Example layout; update path and split directories for local dataset.
-path: ../data/VisDrone2019-DET-yolo
+# Example Windows dataset root. Run prepare_visdrone.py to generate the active YAML.
+path: "C:/Users/USERNAME/AEGIS-Drone/data/converted"
 train: images/train
 val: images/val
 test: images/test
