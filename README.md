@@ -52,7 +52,7 @@ Full-precision measurements: [results/final_test/final_test_metrics.csv](results
 - `src/baseline/train_all_baselines.py` — Windows/CUDA training and resume.
 - `src/baseline/evaluate_final_test.py` — final independent Test-dev evaluation.
 - `src/baseline/combine_all_results.py` — consolidate training and test figures.
-- `docs/` — reproducibility and code review notes.
+- `docs/` — concise directory, source-code and training-settings reference.
 
 ## Usage (Windows PowerShell)
 
