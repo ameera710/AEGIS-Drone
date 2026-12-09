@@ -31,6 +31,9 @@ MODELS = [
 
 SEED = 42
 
+# A previously completed Windows baseline to retain without retraining
+COMPLETED_MODELS = {"yolov8n"}
+
 
 # ==========================================
 # Training Configuration
@@ -106,6 +109,13 @@ def train_model(model_name, index, total):
     print("\n" + "=" * 60)
     print(f"MODEL {index}/{total}: {model_name}")
     print("=" * 60)
+
+    # Preserve the previously completed YOLOv8n checkpoint
+    if model_name in COMPLETED_MODELS:
+        if not best_weights.exists():
+            raise RuntimeError(f"Completed model missing best.pt: {run_dir}")
+        print(f"Skipping completed model: {model_name}")
+        return
 
     # Skip models that already completed training
     if completed_file.exists():
