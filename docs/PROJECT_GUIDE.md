@@ -45,4 +45,4 @@
 | Mosaic / close mosaic | 1.0 / 10 |
 | Validation / max detections | True / 902 |
 | Save / plots / cache | True / True / False |
-| Pre-completed model | YOLOv8n (requires existing `best.pt`) |
+
