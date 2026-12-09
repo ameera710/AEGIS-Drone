@@ -1,0 +1,41 @@
+# Local datasets and environments
+data/
+.venv/
+venv/
+ENV/
+# Large checkpoints and generated model exports
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.engine
+*.safetensors
+*.tflite
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+*.p12
+*credentials*.json
+# Caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+*.cache
+*.tmp
+.DS_Store
+Thumbs.db
+runs/
+wandb/
+tensorboard/
+*.zip
+*.7z
+*.rar

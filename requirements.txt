@@ -1,0 +1,5 @@
+ultralytics==8.4.216
+Pillow>=10,<13
+matplotlib>=3.8,<4
+PyYAML>=6,<7
+# Install a compatible PyTorch version and CUDA build separately.
