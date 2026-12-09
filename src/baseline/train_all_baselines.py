@@ -48,8 +48,8 @@ TRAIN_CONFIG = {
     "batch": 16,
     "fraction": 1.0,
 
-    # Hardware
-    "device": "mps",
+    # NVIDIA CUDA device
+    "device": 0,
     "workers": 8,
 
     # Optimization
@@ -135,9 +135,13 @@ def train_model(model_name, index, total):
 
             model = YOLO(str(last_weights))
 
+            # Resuming requires an unstripped checkpoint with optimizer state
+            if (model.ckpt or {}).get("optimizer") is None:
+                raise RuntimeError(f"Checkpoint lacks optimizer state: {last_weights}")
+
             model.train(
                 resume=True,
-                device="mps",
+                device=0,
                 workers=8,
             )
 
@@ -182,8 +186,8 @@ def train_model(model_name, index, total):
 
         gc.collect()
 
-        if hasattr(torch.mps, "empty_cache"):
-            torch.mps.empty_cache()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
 
 
 # ==========================================
@@ -199,11 +203,11 @@ def main():
             f"Dataset configuration not found: {DATA_CONFIG}"
         )
 
-    # Verify Apple GPU availability
-    if not torch.backends.mps.is_available():
+    # Verify NVIDIA CUDA GPU availability
+    if not torch.cuda.is_available():
 
         raise RuntimeError(
-            "Apple MPS acceleration is not available."
+            "NVIDIA CUDA acceleration is not available."
         )
 
     OUTPUT_DIR.mkdir(
@@ -217,7 +221,7 @@ def main():
     print("=" * 60)
 
     print("Dataset:", DATA_CONFIG)
-    print("Device: Apple MPS")
+    print("Device:", torch.cuda.get_device_name(0))
     print("Models:", len(MODELS))
     print("Epochs:", TRAIN_CONFIG["epochs"])
     print("Batch Size:", TRAIN_CONFIG["batch"])
