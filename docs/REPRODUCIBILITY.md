@@ -1,28 +1,33 @@
-# Experimental record and reproducibility
+# Baseline reproducibility
 
-## Completed baseline experiments
+## Platform
 
-Six pretrained object detection baselines were evaluated: `yolov8n`, `yolov8s`, `yolov8m`, `yolo11n`, `yolo11s`, and `yolo11m`.
+- Windows and NVIDIA GeForce RTX 4070 SUPER
+- CUDA-enabled PyTorch, Python 3.12
+- Ultralytics 8.4.216
 
-- Training images: 6,471; validation images: 548; Test-dev images: 1,610.
-- Test-dev annotated objects: 75,102.
-- Training: batch 16, image size 640, SGD, `lr0=0.01`, seed 42, cosine learning-rate schedule, up to 300 epochs, patience 50.
-- Testing: batch 8, image size 640, `split="test"`, `conf=0.001`, `iou=0.7`, `max_det=902`, `workers=0`.
-- Framework: Ultralytics 8.4.216. The archived training scripts use Apple MPS, while the separately recorded final evaluation configuration used a CUDA environment with an NVIDIA RTX 4070 SUPER.
+## Dataset and model selection
 
-The reported final results used validation-selected weights evaluated on Test-dev without adversarial modifications. The full-precision metrics are recorded in `results/final_test/final_test_metrics.csv`. The supplied Mac archive contains partial training logs and does not include the six final best checkpoints or the full final-test evaluation script.
+The VisDrone2019-DET splits used are Train (6,471 images), Validation (548 images), and Test-dev (1,610 images). The experiment uses the validation split for model selection. The reported final detection results are computed on clean Test-dev images.
 
-## Evaluation and limitations
+## Training
 
-- The final Test-dev measurements must not be conflated with validation metrics.
-- The reported results are single-run observations; no standard deviations are claimed.
-- Small-object recall, class mapping, ignored regions, and label conversion should be audited before attempting optimization.
-- Improvements must be selected on the validation split, with a separately documented final test.
-- Complete training run CSVs, run-specific `args.yaml`, evaluation logs and checkpoints are still needed for strict reproduction; the currently supplied snapshot includes an incomplete 29-epoch YOLOv8n log and short pilot tests.
+Six pretrained baselines: YOLOv8n/s/m and YOLO11n/s/m.
 
-## Planned analysis
+- Image size 640, batch size 16
+- SGD, initial learning rate 0.01, cosine learning-rate schedule
+- Epoch limit 300; early stopping patience 50
+- Seed 42 and deterministic execution
+- NVIDIA CUDA device 0
 
-1. Inspect bounding box conversion against original VisDrone annotations.
-2. Validate per-class labels and ignored regions.
-3. Compare image sizes on the validation set.
-4. Perform a controlled model-configuration ablation before another final evaluation.
+The training file uses the local run directory `results/baseline_full/<model>_seed42/`. Existing run folders are resumed only when an appropriate `last.pt` checkpoint is available.
+
+## Final evaluation
+
+The `evaluate_final_test.py` script loads validation-selected `best.pt` files and uses `split="test"`, `imgsz=640`, `batch=8`, `device=0`, `workers=0`, `conf=0.001`, `iou=0.7`, and `max_det=902`.
+
+The CSV under `results/final_test/` preserves the reported final Precision, Recall, mAP@50 and mAP@50–95 values.
+
+## Files required to reproduce all experiments
+
+The official VisDrone dataset, per-run `args.yaml`, complete training `results.csv`, trained checkpoints and original evaluation log are retained separately from this repository. Model checkpoints must be obtained before rerunning final evaluation.
