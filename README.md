@@ -21,7 +21,7 @@ The VisDrone dataset is not redistributed in this repository. See the official d
 
 ## Training configuration
 
-The baseline experiments used pretrained weights, image size 640, batch size 16, SGD optimizer (initial learning rate 0.01), cosine learning-rate scheduling, seed 42, up to 300 epochs, and early stopping patience 50. Training took place using Ultralytics 8.4.216 and an NVIDIA GeForce RTX 4070 SUPER. The best checkpoint for each model was selected using validation performance.
+The baseline experiments used pretrained weights, image size 640, batch size 16, SGD optimizer (initial learning rate 0.01), cosine learning-rate scheduling, seed 42, up to 300 epochs, and early stopping patience 50. The archived local training scripts in this repository use Apple MPS with Ultralytics 8.4.216. The separately recorded final Test-dev evaluation was conducted using the validation-selected checkpoints. The checkpoint files and complete six-model histories are not included in the supplied Mac archive.
 
 ## Final Test-dev results
 
@@ -38,21 +38,25 @@ All values are clean Test-dev results. The full-precision measurements are in [f
 
 ## Repository organization
 
-- `src/data/` — original dataset preparation and quality-check scripts (to be added from the experiment workspace).
-- `src/baseline/` — original baseline training and evaluation scripts (to be added from the experiment workspace).
-- `examples/` — runnable reference implementations for inspecting the workflow; these are not substitutes for archived experiment scripts.
-- `configs/` — dataset configuration example.
-- `results/final_test/` — recorded final results.
-- `docs/` — evaluation protocol and reproducibility notes.
+- `src/baseline/` — eight original dataset preparation, validation, visualization, smoke-test and training scripts from the local project.
+- `configs/` — portable VisDrone dataset YAML example and local Mac dependency snapshot.
+- `results/baseline/` — six one-epoch smoke-test CSVs and one full-data pilot CSV.
+- `results/baseline_full/` — partial YOLOv8n full-training history (epochs 1–29).
+- `results/data_validation/` — training class distribution.
+- `results/final_test/` — previously recorded six-model Test-dev metric summary.
+- `figures/` — final test performance comparison.
+- `docs/` — evaluation protocol, experiment inventory and source review.
 
 ## Reproducibility
 
-The final evaluation used `YOLO(best.pt).val(split="test", imgsz=640, batch=8, conf=0.001, iou=0.7, max_det=902)`. The training scripts and checkpoints used in the original experiment should be preserved together with their run-specific `args.yaml` and `results.csv`.
+The final evaluation used `YOLO(best.pt).val(split="test", imgsz=640, batch=8, conf=0.001, iou=0.7, max_det=902)`. The final evaluation script, full six-model training histories, and checkpoints are not present in the currently supplied Mac archive. See [experiment logs](docs/EXPERIMENT_LOGS.md) for the exact inventory.
 
-Run `python -m pip install -r requirements.txt` after installing an appropriate PyTorch/CUDA build. Adapt `configs/visdrone.example.yaml` to the dataset structure.
+Run `python -m pip install -r requirements.txt` after installing an appropriate PyTorch/CUDA build. Run `src/baseline/prepare_visdrone.py` on the downloaded original VisDrone dataset to generate `configs/visdrone.yaml` for the current machine. A local Mac package snapshot is preserved in `configs/requirements-original.txt`.
+
+![Final test performance comparison](figures/final_test_metrics.svg)
 
 ## Scope and next experiments
 
-The baseline comparison is complete. A separate audit of annotation conversion and small-object detection is planned before extending the project to adversarial security evaluation.
+The initial baseline comparison is recorded. A separate audit of annotation conversion and small-object detection is planned before extending the project to adversarial security evaluation.
 
 **Research context:** Liu et al., *WCD-YOLOv11: A lightweight YOLOv11 model for the real-time image processing in UAV*, Alexandria Engineering Journal (2025), [DOI: 10.1016/j.aej.2025.10.045](https://doi.org/10.1016/j.aej.2025.10.045). This paper uses a modified architecture and a different reported protocol, so its figures are not treated as direct baseline comparisons.
