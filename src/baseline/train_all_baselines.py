@@ -12,13 +12,9 @@ from ultralytics import YOLO
 ROOT = Path(__file__).resolve().parents[2]
 
 DATA_CONFIG = ROOT / "configs" / "visdrone.yaml"
-
 OUTPUT_DIR = ROOT / "results" / "baseline_full"
 
-
-# ==========================================
-# Baseline Models
-# ==========================================
+SEED = 42
 
 MODELS = [
     "yolov8n",
@@ -29,9 +25,7 @@ MODELS = [
     "yolo11m",
 ]
 
-SEED = 42
-
-# A previously completed Windows baseline to retain without retraining
+# Already completed on RTX 4070 SUPER
 COMPLETED_MODELS = {"yolov8n"}
 
 
@@ -40,17 +34,16 @@ COMPLETED_MODELS = {"yolov8n"}
 # ==========================================
 
 TRAIN_CONFIG = {
-
     # Training
     "epochs": 300,
     "patience": 50,
 
-    # Dataset and image settings
+    # Dataset
     "imgsz": 640,
     "batch": 16,
     "fraction": 1.0,
 
-    # NVIDIA CUDA device
+    # NVIDIA GPU
     "device": 0,
     "workers": 8,
 
@@ -82,7 +75,7 @@ TRAIN_CONFIG = {
     "val": True,
     "max_det": 902,
 
-    # Save training results
+    # Results
     "save": True,
     "plots": True,
     "cache": False,
@@ -96,11 +89,9 @@ TRAIN_CONFIG = {
 def train_model(model_name, index, total):
 
     run_name = f"{model_name}_seed{SEED}"
-
     run_dir = OUTPUT_DIR / run_name
 
     best_weights = run_dir / "weights" / "best.pt"
-
     last_weights = run_dir / "weights" / "last.pt"
 
     completed_file = run_dir / "training_completed.txt"
@@ -109,12 +100,18 @@ def train_model(model_name, index, total):
     print(f"MODEL {index}/{total}: {model_name}")
     print("=" * 60)
 
-    # Preserve the previously completed YOLOv8n checkpoint
-    if model_name in COMPLETED_MODELS and best_weights.exists():
+    # Skip previously completed YOLOv8n
+    if model_name in COMPLETED_MODELS:
+
+        if not best_weights.exists():
+            raise RuntimeError(
+                f"Completed model is missing best.pt: {run_dir}"
+            )
+
         print(f"Skipping completed model: {model_name}")
         return
 
-    # Skip models that already completed training
+    # Skip other completed models
     if completed_file.exists():
 
         if not best_weights.exists():
@@ -133,7 +130,6 @@ def train_model(model_name, index, total):
         if run_dir.exists():
 
             if not last_weights.exists():
-
                 raise RuntimeError(
                     f"Existing run has no checkpoint: {run_dir}"
                 )
@@ -142,20 +138,28 @@ def train_model(model_name, index, total):
 
             model = YOLO(str(last_weights))
 
-            # Resuming requires an unstripped checkpoint with optimizer state
-            if (model.ckpt or {}).get("optimizer") is None:
-                raise RuntimeError(f"Checkpoint lacks optimizer state: {last_weights}")
+            # A stripped checkpoint cannot restore optimizer state
+            checkpoint = model.ckpt or {}
+
+            if checkpoint.get("optimizer") is None:
+                raise RuntimeError(
+                    f"Checkpoint has no optimizer state: {last_weights}"
+                )
 
             model.train(
                 resume=True,
+                data=str(DATA_CONFIG),
                 device=0,
                 workers=8,
+                batch=TRAIN_CONFIG["batch"],
+                patience=TRAIN_CONFIG["patience"],
+                save_dir=str(run_dir),
             )
 
         # Start new training
         else:
 
-            print(f"Starting full training: {model_name}")
+            print(f"Starting training: {model_name}")
 
             model = YOLO(f"{model_name}.pt")
 
@@ -169,15 +173,15 @@ def train_model(model_name, index, total):
 
         # Verify best checkpoint
         if not best_weights.exists():
-
             raise RuntimeError(
                 f"Best checkpoint not found: {model_name}"
             )
 
-        # Record successful completion
+        # Mark training completed
         completed_file.write_text(
             f"Model: {model_name}\n"
             f"Seed: {SEED}\n"
+            f"Patience: {TRAIN_CONFIG['patience']}\n"
             f"Status: completed\n",
             encoding="utf-8",
         )
@@ -188,7 +192,7 @@ def train_model(model_name, index, total):
 
     finally:
 
-        # Free memory before training next model
+        # Release GPU memory
         del model
 
         gc.collect()
@@ -203,16 +207,10 @@ def train_model(model_name, index, total):
 
 def main():
 
-    # Verify dataset configuration
     if not DATA_CONFIG.exists():
+        raise FileNotFoundError(DATA_CONFIG)
 
-        raise FileNotFoundError(
-            f"Dataset configuration not found: {DATA_CONFIG}"
-        )
-
-    # Verify NVIDIA CUDA GPU availability
     if not torch.cuda.is_available():
-
         raise RuntimeError(
             "NVIDIA CUDA acceleration is not available."
         )
@@ -231,17 +229,15 @@ def main():
     print("Device:", torch.cuda.get_device_name(0))
     print("Models:", len(MODELS))
     print("Epochs:", TRAIN_CONFIG["epochs"])
+    print("Early Stopping:", TRAIN_CONFIG["patience"])
     print("Batch Size:", TRAIN_CONFIG["batch"])
     print("Workers:", TRAIN_CONFIG["workers"])
     print("Image Size:", TRAIN_CONFIG["imgsz"])
     print("Optimizer:", TRAIN_CONFIG["optimizer"])
     print("Random Seed:", SEED)
 
-    # Train all six models sequentially
-    for index, model_name in enumerate(
-        MODELS,
-        start=1,
-    ):
+    # Train models sequentially
+    for index, model_name in enumerate(MODELS, start=1):
 
         train_model(
             model_name=model_name,
