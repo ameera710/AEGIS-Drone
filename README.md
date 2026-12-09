@@ -2,7 +2,7 @@
 
 **UAV Surveillance: Baseline Object Detection and Security Evaluation**
 
-This project evaluates six pretrained YOLO detectors on VisDrone2019-DET to establish a reference for subsequent UAV security experiments. Baseline training and independent test evaluation use **Windows with an NVIDIA CUDA GPU**.
+This project evaluates six pretrained YOLO detectors on VisDrone2019-DET 
 
 ## Baseline models
 
@@ -52,7 +52,6 @@ Full-precision measurements: [results/final_test/final_test_metrics.csv](results
 - `src/baseline/train_all_baselines.py` — Windows/CUDA training and resume.
 - `src/baseline/evaluate_final_test.py` — final independent Test-dev evaluation.
 - `src/baseline/combine_all_results.py` — consolidate training and test figures.
-- `docs/` — concise directory, source-code and training-settings reference.
 
 ## Usage (Windows PowerShell)
 
@@ -70,9 +69,3 @@ python src/baseline/combine_all_results.py
 ```
 
 Training expects local data under `data/converted/`. Evaluation requires six `best.pt` checkpoints in `results/baseline_full/<model>_seed42/weights/`. The combined-figure script additionally requires the six saved `results.png` training figures and the final PR plot. Large datasets and weights are not committed.
-
-The training script contains a completed-model setting for YOLOv8n, matching the existing baseline workstation. Update this setting only if intentionally restarting training from scratch.
-
-## Research context
-
-Liu et al., *WCD-YOLOv11: A lightweight YOLOv11 model for the real-time image processing in UAV*, Alexandria Engineering Journal (2025). [DOI: 10.1016/j.aej.2025.10.045](https://doi.org/10.1016/j.aej.2025.10.045). Modified models and their reported evaluation setups should not be compared directly to baseline models without protocol alignment.
