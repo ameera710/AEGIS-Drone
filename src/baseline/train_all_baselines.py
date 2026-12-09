@@ -111,9 +111,7 @@ def train_model(model_name, index, total):
     print("=" * 60)
 
     # Preserve the previously completed YOLOv8n checkpoint
-    if model_name in COMPLETED_MODELS:
-        if not best_weights.exists():
-            raise RuntimeError(f"Completed model missing best.pt: {run_dir}")
+    if model_name in COMPLETED_MODELS and best_weights.exists():
         print(f"Skipping completed model: {model_name}")
         return
 
