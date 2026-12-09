@@ -37,7 +37,6 @@ COMPLETED_MODELS = {"yolov8n"}
 
 # ==========================================
 # Training Configuration
-# Based on RTUAV-YOLO (2025)
 # ==========================================
 
 TRAIN_CONFIG = {
