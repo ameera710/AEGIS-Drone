@@ -8,9 +8,9 @@ Six pretrained object detection baselines were evaluated: `yolov8n`, `yolov8s`, 
 - Test-dev annotated objects: 75,102.
 - Training: batch 16, image size 640, SGD, `lr0=0.01`, seed 42, cosine learning-rate schedule, up to 300 epochs, patience 50.
 - Testing: batch 8, image size 640, `split="test"`, `conf=0.001`, `iou=0.7`, `max_det=902`, `workers=0`.
-- Framework: Ultralytics 8.4.216, Python 3.12, PyTorch CUDA build, NVIDIA RTX 4070 SUPER.
+- Framework: Ultralytics 8.4.216. The archived training scripts use Apple MPS, while the separately recorded final evaluation configuration used a CUDA environment with an NVIDIA RTX 4070 SUPER.
 
-The best weights were selected using validation data and evaluated on Test-dev without adversarial modifications. The full-precision metrics are recorded in `results/final_test/final_test_metrics.csv`.
+The reported final results used validation-selected weights evaluated on Test-dev without adversarial modifications. The full-precision metrics are recorded in `results/final_test/final_test_metrics.csv`. The supplied Mac archive contains partial training logs and does not include the six final best checkpoints or the full final-test evaluation script.
 
 ## Evaluation and limitations
 
@@ -18,7 +18,7 @@ The best weights were selected using validation data and evaluated on Test-dev w
 - The reported results are single-run observations; no standard deviations are claimed.
 - Small-object recall, class mapping, ignored regions, and label conversion should be audited before attempting optimization.
 - Improvements must be selected on the validation split, with a separately documented final test.
-- The original training run CSVs, run-specific `args.yaml`, evaluation logs and checkpoints should accompany the experiment archive for strict reproduction.
+- Complete training run CSVs, run-specific `args.yaml`, evaluation logs and checkpoints are still needed for strict reproduction; the currently supplied snapshot includes an incomplete 29-epoch YOLOv8n log and short pilot tests.
 
 ## Planned analysis
 
